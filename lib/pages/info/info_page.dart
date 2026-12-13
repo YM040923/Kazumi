@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:ui';
-import 'package:kazumi/utils/utils.dart';
+import 'package:kazumi/bean/appbar/desktop_window_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:kazumi/bean/widget/collect_button.dart';
@@ -17,7 +17,6 @@ import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/utils/logger.dart';
 import 'package:kazumi/pages/info/info_tabview.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:window_manager/window_manager.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
 import 'package:kazumi/bean/appbar/drag_to_move_bar.dart' as dtb;
@@ -291,29 +290,32 @@ class _InfoPageState extends State<InfoPage> with TickerProviderStateMixin {
                       ),
                     ),
                     actions: [
-                      if (innerBoxIsScrolled)
-                        EmbeddedNativeControlArea(
-                          child: CollectButton(
-                            bangumiItem: infoController.bangumiItem,
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
+                      DesktopWindowActionRail(
+                        actions: [
+                          if (innerBoxIsScrolled)
+                            EmbeddedNativeControlArea(
+                              child: CollectButton(
+                                bangumiItem: infoController.bangumiItem,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ),
+                          EmbeddedNativeControlArea(
+                            child: IconButton(
+                              onPressed: () {
+                                launchUrl(
+                                  Uri.parse(
+                                      'https://bangumi.tv/subject/${infoController.bangumiItem.id}'),
+                                  mode: LaunchMode.externalApplication,
+                                );
+                              },
+                              icon: const Icon(Icons.open_in_browser_rounded),
+                            ),
                           ),
-                        ),
-                      EmbeddedNativeControlArea(
-                        child: IconButton(
-                          onPressed: () {
-                            launchUrl(
-                              Uri.parse(
-                                  'https://bangumi.tv/subject/${infoController.bangumiItem.id}'),
-                              mode: LaunchMode.externalApplication,
-                            );
-                          },
-                          icon: const Icon(Icons.open_in_browser_rounded),
-                        ),
+                        ],
+                        trailingSpacing: 8,
                       ),
-                      if (!showWindowButton && Utils.isDesktop())
-                        CloseButton(onPressed: () => windowManager.close()),
-                      SizedBox(width: 8),
                     ],
                     toolbarHeight: (Platform.isMacOS && showWindowButton)
                         ? kToolbarHeight + 22

@@ -11,6 +11,7 @@ import 'package:tray_manager/tray_manager.dart';
 import 'package:kazumi/utils/logger.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:kazumi/bean/dialog/dialog_helper.dart';
+import 'package:kazumi/bean/settings/color_type.dart';
 import 'package:kazumi/bean/settings/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:kazumi/design/kazumi_theme.dart';
@@ -133,10 +134,7 @@ class _AppWidgetState extends State<AppWidget>
   Color _storedThemeColor() {
     final defaultThemeColor =
         setting.get(SettingBoxKey.themeColor, defaultValue: 'default');
-    if (defaultThemeColor == 'default') {
-      return Colors.green;
-    }
-    return Color(int.parse(defaultThemeColor, radix: 16));
+    return resolveStoredThemeColor(defaultThemeColor);
   }
 
   ThemeData _buildAppTheme({

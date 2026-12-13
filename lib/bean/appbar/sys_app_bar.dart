@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:kazumi/bean/appbar/desktop_window_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kazumi/bean/widget/embedded_native_control_area.dart';
@@ -51,13 +52,12 @@ class SysAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (actions != null) {
       acs.addAll(actions!);
     }
-    if (Utils.isDesktop()) {
-      // acs.add(IconButton(onPressed: () => windowManager.minimize(), icon: const Icon(Icons.minimize)));
-      if (!showWindowButton()) {
-        acs.add(CloseButton(onPressed: () => windowManager.close()));
-      }
-      acs.add(const SizedBox(width: 8));
-    }
+    acs = [
+      DesktopWindowActionRail(
+        actions: acs,
+        trailingSpacing: 8,
+      ),
+    ];
     return GestureDetector(
       onPanStart: (_) =>
           (Utils.isDesktop()) ? windowManager.startDragging() : null,

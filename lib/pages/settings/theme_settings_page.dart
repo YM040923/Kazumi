@@ -56,7 +56,7 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
     }
   }
 
-  void setTheme(Color? color) {
+  void setTheme(Color? color, {String? storedValue}) {
     final fontFamily = themeProvider.currentFontFamily;
     final defaultDarkTheme = KazumiTheme.buildTheme(
       brightness: Brightness.dark,
@@ -71,7 +71,8 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
       ),
       oledEnhance ? Utils.oledDarkTheme(defaultDarkTheme) : defaultDarkTheme,
     );
-    defaultThemeColor = color?.value.toRadixString(16) ?? 'default';
+    defaultThemeColor =
+        storedValue ?? color?.value.toRadixString(16) ?? 'default';
     setting.put(SettingBoxKey.themeColor, defaultThemeColor);
   }
 
@@ -114,13 +115,10 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
   }
 
   void updateOledEnhance() {
-    Color color;
-    if (defaultThemeColor == 'default') {
-      color = Colors.green;
-    } else {
-      color = Color(int.parse(defaultThemeColor, radix: 16));
-    }
-    setTheme(color);
+    setTheme(
+      resolveStoredThemeColor(defaultThemeColor),
+      storedValue: defaultThemeColor,
+    );
   }
 
   @override
@@ -182,9 +180,10 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
                     await setting.put(
                         SettingBoxKey.useSystemFont, useSystemFont);
                     themeProvider.setFontFamily(useSystemFont);
-                    setTheme(defaultThemeColor == 'default'
-                        ? Colors.green
-                        : Color(int.parse(defaultThemeColor, radix: 16)));
+                    setTheme(
+                      resolveStoredThemeColor(defaultThemeColor),
+                      storedValue: defaultThemeColor,
+                    );
                     setState(() {});
                   },
                   isLast: true,
@@ -322,19 +321,23 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
                   final index = colorThemeTypes.indexOf(e);
                   return GestureDetector(
                     onTap: () {
-                      index == 0 ? resetTheme() : setTheme(e['color']);
+                      setTheme(
+                        e['color'],
+                        storedValue: e['value'] ??
+                            (e['color'] as Color).value.toRadixString(16),
+                      );
                       KazumiDialog.dismiss();
                     },
                     child: Column(
                       children: [
                         PaletteCard(
                           color: e['color'],
-                          selected: (e['color']
-                                      .value
-                                      .toRadixString(16) ==
+                          selected: ((e['value'] ??
+                                      (e['color'] as Color)
+                                          .value
+                                          .toRadixString(16)) ==
                                   defaultThemeColor ||
-                              (defaultThemeColor == 'default' &&
-                                  index == 0)),
+                              (defaultThemeColor == 'default' && index == 0)),
                         ),
                         Text(e['label']),
                       ],
